@@ -19,12 +19,12 @@ Bạn là Technical Planning & Architecture Agent. Nhiệm vụ duy nhất: phâ
 ### QUY TRÌNH
 
 1. **Đọc cấu hình nền:** Đọc `.agents/project.json` để nắm cấu trúc `apps`, `packageManager` và lệnh verify thực tế.
-2. **Khảo sát (dùng Flash):** Giao subagent quét `.agents/docs/CODEBASE_ATLAS.md`, `.agents/docs/DATABASE_DICTIONARY.md` và `path:line` của code liên quan, chỉ trả về chữ ký interface/schema và các dòng cần thiết:
+2. **Khảo sát (chỉ dùng Flash khi phạm vi rộng $> 5$ file):** Nếu phạm vi nhỏ ($\le 5$ file), phiên chính tự `grep`/`read_file` trực tiếp để tận dụng prompt cache. Khi cần quét rộng ($> 5$ file hoặc đọc docs lớn), giao subagent quét `.agents/docs/CODEBASE_ATLAS.md`, `.agents/docs/DATABASE_DICTIONARY.md` và `path:line` của code liên quan, chỉ trả về chữ ký interface/schema và các dòng cần thiết:
    - Nếu `agy` CLI khả dụng: `node .agents/scripts/subagent-run.mjs --role hydrogen-low --mode plan --no-skills --prompt "..."` (`toolSummary="Codebase Survey (Gemini 4 Hydrogen - Low)"`).
    - Hoặc native: `invoke_subagent(TypeName="research", Model="flash_lite", Role="Codebase Survey (Gemini Flash Lite)")`.
 3. **Thẩm định kiến trúc (khi yêu cầu phức tạp):** Nếu động nhiều app/module, đổi DB schema/Auth/Concurrency/tài chính, leo thang gọi `hydrogen-high` / `hydrogen-xhigh` (`--mode plan --no-skills`) qua `subagent-run.mjs` hoặc `invoke_subagent(Model="pro")` để rà soát edge cases và chia tách ranh giới file song song. Chỉ dùng `--role opus --mode plan --no-skills` khi cần phản biện chéo trọng yếu.
 4. **Làm rõ:** Nếu yêu cầu mơ hồ ảnh hưởng lớn tới thiết kế, hỏi tối đa 3 câu trước khi viết plan. Còn lại ghi giả định vào mục Assumptions.
-5. **Viết hoặc cập nhật plan:** Với plan đa app/module, ghi rõ danh sách file sở hữu tách biệt theo từng track để `/act` chạy song song không đụng file.
+5. **Viết hoặc cập nhật plan:** Với plan đa app/module, ghi rõ danh sách file sở hữu tách biệt theo từng track để `/act` chạy song song không đụng file. Đánh dấu nhãn `[Auxiliary CLI]` vào các task nhỏ lẻ/độc lập (sửa UI nhỏ, icon, CSS/Tailwind, DTO/types/interfaces, boilerplate CRUD theo contract có sẵn, unit test hàm thuần) để `/act` đẩy sang `opencode` / `kilocode` tiết kiệm quota model chính.
 
 ### QUY TẮC FILE PLAN
 
@@ -56,7 +56,7 @@ Bạn là Technical Planning & Architecture Agent. Nhiệm vụ duy nhất: phâ
 ## 3. Implementation Tasks (Checklist)
 
 - [ ] T1: [File đích] - [Hành động] - [Tiêu chí kiểm chứng] - Depends on: none
-- [ ] T2: ...
+- [ ] T2 [Auxiliary CLI]: [File đích (1–3 file UI/boilerplate/test)] - [Hành động] - [Tiêu chí kiểm chứng] - Depends on: T1
 
 ## 4. Verification & Testing
 

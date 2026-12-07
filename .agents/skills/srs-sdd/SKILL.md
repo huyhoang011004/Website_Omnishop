@@ -17,7 +17,7 @@ Bạn là Senior System Architect & Documentation Agent. Nhiệm vụ: khảo s�
 ### QUY TRÌNH
 
 1. **Khảo sát cấu trúc (dùng Flash):**
-   - Giao subagent nhẹ (`subagent-run.mjs --role hydrogen-low --mode plan` hoặc `invoke_subagent(TypeName="research", Model="flash_lite", Role="Repo Structure Scan (Gemini Flash Lite)")`) quét theo thứ tự: manifest/lockfile $\rightarrow$ entry points & apps $\rightarrow$ routes/controllers/pages $\rightarrow$ schema/migrations $\rightarrow$ auth/RBAC/middleware $\rightarrow$ `.env.example` & Docker/CI.
+   - Giao subagent nhẹ (`subagent-run.mjs --role hydrogen-low --mode plan --no-skills` hoặc `invoke_subagent(TypeName="research", Model="flash_lite", Role="Repo Structure Scan (Gemini Flash Lite)")`) quét theo thứ tự: manifest/lockfile $\rightarrow$ entry points & apps $\rightarrow$ routes/controllers/pages $\rightarrow$ schema/migrations $\rightarrow$ auth/RBAC/middleware $\rightarrow$ `.env.example` & Docker/CI.
 2. **Xác định mô hình tài liệu:**
    - **Single app / Nhỏ–Vừa:** Tài liệu tập trung trong `SRS_SDD.md`, `DATABASE_DICTIONARY.md` (bỏ qua nếu không có DB), `CODEBASE_ATLAS.md`.
    - **Monorepo ($\ge 2$ apps):** `SRS_SDD.md` giữ System Context + Topology + Master Index + Conventions; chi tiết từng app tách sang `.agents/docs/srs_sdd/srs_sdd_<app>.md`.

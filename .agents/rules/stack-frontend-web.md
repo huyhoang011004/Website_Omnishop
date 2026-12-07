@@ -13,7 +13,7 @@ description: Quy chuẩn phát triển Frontend Next.js App Router & React SPA (
   - Bóc tách modal ra `modals/*Modal.tsx`, phần hiển thị con ra `components/*Component.tsx`, logic phức tạp ra `hooks/use*.ts` (không tạo hook thừa cho 1–2 state đơn giản).
   - Xóa component mồ côi và alias/re-export tạm trước khi build; tránh circular import giữa các feature.
 - **UI/UX, `shadcn/ui` & Form:**
-  - Dùng `shadcn/ui` CLI và TailwindCSS + `cn()`; dùng semantic CSS variable tokens (`bg-background`, `text-foreground`, `bg-primary`, `border-border`), không hardcode hex tùy tiện. Với `shadcn` dùng `@base-ui/react`, dùng `buttonVariants()` cho `<Link>` thay cho `legacyBehavior`/`asChild` cũ.
-  - Form dùng `react-hook-form` + `zod`; icon thống nhất `lucide-react`; thay `alert()`/`confirm()` trình duyệt bằng Toast / Dialog.
+  - Dùng `shadcn/ui` CLI (`radix-nova`, Radix UI `asChild` pattern — không trộn `@base-ui/react`) và TailwindCSS + `cn()`; dùng semantic CSS variable tokens (`bg-background`, `text-foreground`, `bg-primary`, `border-border`, `--color-didongviet-red` trong theme), không hardcode hex tùy tiện. Với `<Link>` dùng `<Button asChild><Link .../></Button>` hoặc `buttonVariants()`.
+  - Form dùng `react-hook-form` + `@hookform/resolvers/zod`; icon thống nhất `lucide-react` (không cài thêm `react-icons`); thay `alert()`/`confirm()`/`prompt()` trình duyệt bằng shadcn `AlertDialog` / Toast.
   - Luôn xử lý đủ 3 trạng thái: `Loading` (Skeleton), `Empty` (EmptyState + CTA), `Error` (thông báo rõ + nút thử lại).
   - Đảm bảo accessibility (`label`, `aria-*`, `focus-visible`) và responsive mobile (`overflow-x-hidden`, touch target $\ge 44\times44\text{px}$ cho app thao tác di động/PWA).

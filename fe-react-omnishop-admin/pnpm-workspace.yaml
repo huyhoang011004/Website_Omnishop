@@ -1,0 +1,5 @@
+allowBuilds:
+  core-js: set this to true or false
+minimumReleaseAgeExclude:
+  - lucide-react@1.88.0
+  - react-hook-form@7.93.0

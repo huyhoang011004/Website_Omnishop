@@ -1,0 +1,1 @@
+export { HomeSectionsPage } from './HomeSectionsPage';

@@ -123,6 +123,7 @@ const collectContent = (a = {}) =>
     a.Replacement,
     a.CodeContent,
     a.ReplacementContent,
+    ...(a.Edits || []).map((e) => e.Replacement),
     ...(a.ReplacementChunks || []).map((c) => c.ReplacementContent),
   ]
     .filter((x) => typeof x === "string")

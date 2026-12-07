@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const EFFORT_LEVELS = new Set(["low", "medium", "high", "xhigh", "max"]);
+const EFFORT_LEVELS = new Set(["low", "medium", "high", "xhigh"]);
 
 const ROLE_TO_CONFIG = {
   hydrogen: { model: "gemini-4-hydrogen", effort: "" },
@@ -14,8 +14,6 @@ const ROLE_TO_CONFIG = {
   "hydrogen-medium": { model: "gemini-4-hydrogen", effort: "medium" },
   "hydrogen-high": { model: "gemini-4-hydrogen", effort: "high" },
   "hydrogen-xhigh": { model: "gemini-4-hydrogen", effort: "xhigh" },
-  sonnet: { model: "claude-sonnet-4-6", effort: "" },
-  opus: { model: "claude-opus-4-6-thinking", effort: "" },
 };
 
 const LABELS = {
@@ -24,8 +22,6 @@ const LABELS = {
   "gemini-4-hydrogen-medium": "Gemini 4 Hydrogen - Medium",
   "gemini-4-hydrogen-high": "Gemini 4 Hydrogen - High",
   "gemini-4-hydrogen-xhigh": "Gemini 4 Hydrogen - XHigh",
-  "claude-sonnet-4-6": "Claude Sonnet 4.6",
-  "claude-opus-4-6-thinking": "Claude Opus 4.6",
 };
 
 const EFFORT_LABELS = {
@@ -33,7 +29,6 @@ const EFFORT_LABELS = {
   medium: "Medium",
   high: "High",
   xhigh: "XHigh",
-  max: "Max",
 };
 
 const loadProjectApps = (repoRoot) => {

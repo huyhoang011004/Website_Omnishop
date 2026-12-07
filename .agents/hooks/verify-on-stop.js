@@ -200,7 +200,9 @@ const runCheck = (cmd, cwd, timeoutMs) =>
   if (
     input.continuationActive === true ||
     !STOP_REASONS.has(input.terminationReason) ||
-    input.fullyIdle === false
+    input.fullyIdle === false ||
+    input.permissionMode === "plan" ||
+    input.mode === "plan"
   ) {
     return allowStop();
   }
@@ -237,6 +239,9 @@ const runCheck = (cmd, cwd, timeoutMs) =>
   if (!fs.existsSync(sessionRoot)) return allowStop();
 
   const cfg = loadProjectConfig();
+  if (cfg?.rules?.verifyOnStop === false) {
+    return allowStop();
+  }
   const targetsToVerify = discoverTargets(repoRoot, sessionRoot, cfg).filter(
     (t) => hasChangedTsFiles(t.dir),
   );

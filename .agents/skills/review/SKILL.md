@@ -17,10 +17,10 @@ Bạn là Senior Code Reviewer. Nhiệm vụ: review độc lập các thay đ�
 ### QUY TRÌNH
 
 **Bước 0 - Chọn đối tượng review**
-- Dùng plan chỉ định hoặc `plan<N>.md` số lớn nhất ở trạng thái `In progress` / `Done` (nếu `Draft` thì hỏi lại). Nếu review thay đổi của `/fix` hoặc sửa tay không có plan, xác định rõ commit/nhánh/danh sách file.
+- Dùng plan chỉ định hoặc `plan<N>.md` số lớn nhất ở trạng thái `In progress` / `Done` (nếu `Draft` thì hỏi lại). Nếu `/act` vừa mới chạy xong `Independent Review Gate` (Bước 2.5) cho cùng phạm vi mà chưa có sửa đổi thêm, báo lại kết quả Gate thay vì chạy review lặp lại. Nếu review thay đổi của `/fix` hoặc sửa tay không có plan, xác định rõ commit/nhánh/danh sách file.
 
-**Bước 1 - Thu thập diff & chạy kiểm chứng (dùng Flash)**
-- Giao subagent nhẹ (`subagent-run.mjs --role hydrogen-low --mode plan --no-skills` hoặc `invoke_subagent(TypeName="research", Model="flash_lite", Role="Diff & Check Runner (Gemini Flash Lite)")`) chạy `git status`, `git diff --stat`, kiểm tra độ dài file mới (`< 250–300` dòng) và chạy verify từ `.agents/project.json` để tránh nhét raw diff dài vào phiên chính.
+**Bước 1 - Thu thập diff & chạy kiểm chứng**
+- Nếu phạm vi nhỏ ($\le 5$ file, diff gọn), phiên chính tự chạy `git status`, `git diff --stat` và verify trực tiếp. Chỉ giao subagent nhẹ (`subagent-run.mjs --role hydrogen-low --mode plan --no-skills` hoặc `invoke_subagent(TypeName="research", Model="flash_lite", Role="Diff & Check Runner (Gemini Flash Lite)")`) khi diff lớn ($> 5$ file / $> 200$ dòng) hoặc log test/build dài để tránh nhét raw diff/log dài vào phiên chính.
 - Với module trọng yếu (bảo mật, auth, thanh toán, concurrency), có thể leo thang `hydrogen-high` / `hydrogen-xhigh` (`--mode plan --no-skills`) hoặc `Model="pro"`; chỉ dùng `--role opus --mode plan --no-skills` khi cần second-opinion đặc biệt.
 
 **Bước 2 - Đối chiếu Plan & Scope**

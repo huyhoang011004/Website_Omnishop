@@ -1,26 +1,104 @@
 {
   "schemaVersion": 1,
-  "initialized": false,
+  "initialized": true,
   "project": {
-    "name": "New Project Template",
-    "description": "Chưa khởi tạo — chạy /init-project hoặc /srs-sdd để cập nhật thông tin dự án.",
-    "architecture": [],
-    "techStack": [],
+    "name": "OmniShop (White-Label E-Commerce Platform)",
+    "description": "Nền tảng thương mại điện tử đa ngành hàng OmniShop (White-label Single-Shop hỗ trợ 1 chi nhánh & đa chi nhánh): Storefront Next.js App Router, Admin Portal React + Vite + shadcn/ui và Backend API NestJS + MongoDB/Mongoose.",
+    "architecture": [
+      "monorepo-multi-app",
+      "nextjs-app-router-rsc",
+      "react-vite-spa",
+      "nestjs-layered-architecture",
+      "mongodb-mongoose"
+    ],
+    "techStack": [
+      "TypeScript",
+      "Next.js 16",
+      "React 19",
+      "Vite",
+      "Tailwind CSS v4",
+      "shadcn/ui (Radix UI)",
+      "TanStack Query",
+      "Zustand",
+      "Zod",
+      "NestJS",
+      "ExpressJS (Legacy)",
+      "MongoDB",
+      "Mongoose 9"
+    ],
     "communicationLanguage": "vi-VN",
     "timezone": "Asia/Ho_Chi_Minh"
   },
-  "packageManager": "",
+  "packageManager": "pnpm",
   "git": {
     "devBranch": "dev",
-    "protectedBranches": ["master", "main"],
+    "protectedBranches": [
+      "master",
+      "main"
+    ],
     "autoCommitOnActDone": true,
     "commitLanguage": "vi-VN"
   },
-  "apps": [],
+  "apps": [
+    {
+      "name": "fe-shop",
+      "path": "fe-nextjs-omnishop",
+      "stack": "nextjs",
+      "port": 3000,
+      "verify": {
+        "lint": "pnpm lint",
+        "typecheck": "pnpm exec tsc --noEmit",
+        "test": "",
+        "build": "pnpm build"
+      },
+      "verifyOnStop": "pnpm exec tsc --noEmit"
+    },
+    {
+      "name": "fe-admin",
+      "path": "fe-react-omnishop-admin",
+      "stack": "react-vite",
+      "port": 5173,
+      "verify": {
+        "lint": "pnpm lint",
+        "typecheck": "pnpm typecheck",
+        "test": "pnpm test",
+        "build": "pnpm build"
+      },
+      "verifyOnStop": "pnpm typecheck"
+    },
+    {
+      "name": "be-nestjs",
+      "path": "be-nestjs-omnishop",
+      "stack": "nestjs",
+      "port": 5000,
+      "verify": {
+        "lint": "pnpm lint",
+        "typecheck": "pnpm typecheck",
+        "test": "pnpm test",
+        "build": "pnpm build"
+      },
+      "verifyOnStop": "pnpm typecheck"
+    },
+    {
+      "name": "be-express",
+      "path": "be_didongviet_expressjs",
+      "stack": "express-esm-legacy",
+      "port": 5000,
+      "verify": {
+        "lint": "",
+        "typecheck": "",
+        "test": "pnpm test",
+        "build": ""
+      },
+      "verifyOnStop": false
+    }
+  ],
   "database": {
-    "type": "",
-    "orm": "",
-    "connections": []
+    "type": "mongodb",
+    "orm": "mongoose",
+    "connections": [
+      "MONGODB_CONNECTION_STRING"
+    ]
   },
   "rules": {
     "allowLocalDockerBuild": true,
@@ -28,10 +106,19 @@
     "maxFileLines": 300,
     "codeGuards": {
       "noAny": true,
-      "vnDateHelpers": false,
-      "layeredControllerNoOrm": false,
-      "forbidParseFloatDirs": []
-    }
+      "vnDateHelpers": true,
+      "layeredControllerNoOrm": true,
+      "forbidParseFloatDirs": [
+        "modules/sales",
+        "modules/analytics",
+        "features/orders",
+        "features/vouchers",
+        "features/products",
+        "features/checkout",
+        "features/cart"
+      ]
+    },
+    "verifyOnStop": false
   },
   "docs": {
     "rootDir": ".agents/docs",
@@ -51,7 +138,13 @@
       "script": ".agents/scripts/subagent-run.mjs",
       "bashWrapper": ".agents/scripts/subagent-run.sh",
       "reviewSchema": ".agents/scripts/review-schema.json",
-      "scopedFlags": ["--effort", "--app", "--no-skills", "--no-verify", "--json-schema"],
+      "scopedFlags": [
+        "--effort",
+        "--app",
+        "--no-skills",
+        "--no-verify",
+        "--json-schema"
+      ],
       "geminiRoles": [
         "hydrogen",
         "hydrogen-low",
@@ -59,11 +152,14 @@
         "hydrogen-high",
         "hydrogen-xhigh"
       ],
-      "claudeRolesSparing": ["sonnet", "opus"]
+      "claudeRolesSparing": [
+        "sonnet",
+        "opus"
+      ]
     },
     "independentReviewGate": {
       "enabled": true,
-      "trigger": "After worker subagent reports back to orchestrator",
+      "trigger": "Parallel worker subagents, critical changes (Auth/Payment/DB/Concurrency), or > 5 files",
       "defaultRole": "hydrogen-high",
       "criticalRole": "opus",
       "mode": "plan"

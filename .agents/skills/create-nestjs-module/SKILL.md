@@ -5,23 +5,9 @@ description: Tạo/mở rộng Module Backend NestJS chuẩn Layered Architectur
 
 # Quy Trình Tạo Module Backend NestJS
 
-Hướng dẫn chuẩn kỹ thuật để tạo hoặc mở rộng một Module Backend trong NestJS (hỗ trợ cả Prisma/PostgreSQL, TypeORM và Mongoose/MongoDB theo `.agents/project.json`).
+Áp dụng cùng các quy tắc tại `.agents/rules/stack-typescript.md` và `.agents/rules/stack-backend-nestjs.md` (không lặp lại trong file này).
 
----
-
-## 1. Nguyên Tắc Kiến Trúc Cốt Lõi
-
-1. **Phân tầng nghiêm ngặt:**
-   `Client Request` $\rightarrow$ `Controller` $\rightarrow$ `Service` $\rightarrow$ `Repository / ORM` $\rightarrow$ `Database`
-   - **Controller:** Chỉ parse/validate input (DTO/Pipe), gắn Guard/RBAC, gọi Service và trả response. Không đặt business logic hay query DB trực tiếp.
-   - **Service:** Xử lý nghiệp vụ, transaction/concurrency, ném built-in NestJS exceptions (`NotFoundException`, `BadRequestException`, `ConflictException`, `ForbiddenException`).
-   - **Repository / Data Access:** Tập trung truy vấn DB; với Mongoose kế thừa `BaseRepository` (cấm `@InjectModel` ngoài Repository); với Prisma dùng `PrismaService` ở Service/Repository chuyên trách và `Prisma.$transaction` khi cần nguyên tử.
-2. **TypeScript Strict & Clean Code:** Cấm `any`; file `kebab-case`, Class `PascalCase`, biến/hàm `camelCase`; giữ mỗi file `< 250–300` dòng; không để file re-export tạm thời.
-3. **Múi giờ (`project.json` timezone):** Chuẩn hóa ngày báo cáo/lịch theo helper dùng chung của dự án (tránh `setHours(0,0,0,0)` theo local server).
-
----
-
-## 2. Cấu Trúc Thư Mục Module Chuẩn
+## 1. Cấu Trúc Thư Mục Module Chuẩn
 
 Đặt tại `<backend_dir>/src/modules/<module-name>/` (hoặc `<domain>/<module-name>/` nếu tách domain):
 
@@ -46,34 +32,17 @@ Hướng dẫn chuẩn kỹ thuật để tạo hoặc mở rộng một Module 
 └── <module-name>.module.ts
 ```
 
----
+## 2. Quy Trình 6 Bước Thực Thi
 
-## 3. Quy Trình 6 Bước Thực Thi
+1. **Schema / Entity / Migration:** Khai báo model/schema; đánh Index cho field hay filter/sort/unique; ẩn trường nhạy cảm (`select: false` hoặc omit).
+2. **DTOs (`dto/`):** Dùng `class-validator` + `class-transformer`; `query-*.dto.ts` giới hạn `limit` tối đa (ví dụ `Max(100)`).
+3. **Repository / Data Layer:** Query đọc dùng `.lean().select(...)` / `select` tường minh; list API trả `data`, `total`, `page`, `totalPages`.
+4. **Service:** Xử lý nghiệp vụ, transaction (`Prisma.$transaction` khi cần nguyên tử), validate quan hệ trước khi ghi.
+5. **Controller & Module:** Gắn Auth/Roles Guard, validate `:id` bằng Pipe (`ParseUUIDPipe`/`ParseIntPipe`/`ParseObjectIdPipe`), đăng ký vào module cha.
+6. **Unit Test & Docs:** Viết test trong `specs/` (happy path + edge/error) và cập nhật `DATABASE_DICTIONARY.md` (nếu đổi schema) + `CODEBASE_ATLAS.md`.
 
-1. **Schema / Entity / Migration:**
-   - Khai báo model/schema khớp thiết kế; đánh Index cho các cột/field hay filter, sort, search hoặc khóa duy nhất (`unique`).
-   - Trường nhạy cảm (`passwordHash`, `secret`, `token`) tuyệt đối không trả về trong response mặc định (`select: false` hoặc omit rõ ràng).
-2. **DTOs (`dto/`):**
-   - Mọi `@Body()` và `@Query()` dùng Class DTO kết hợp `class-validator` + `class-transformer` (global `ValidationPipe` với `whitelist: true, transform: true`).
-   - Nested object/array bắt buộc đủ bộ 3 decorator: `@IsDefined()`, `@ValidateNested({ each: true })`, `@Type(() => ChildDto)`.
-   - `query-*.dto.ts` có `page`/`limit` và giới hạn `limit` tối đa (ví dụ `Max(100)`).
-3. **Repository / Data Layer:**
-   - Read-only query chỉ chọn trường cần thiết (`.lean().select(...)` ở Mongoose hoặc `select` tường minh ở Prisma/TypeORM).
-   - List API luôn trả kèm thông tin phân trang (`data`, `total`, `page`, `totalPages`).
-4. **Service:**
-   - Defensive programming (`?.`, `??`), validate quan hệ trước khi ghi, không nhận raw filter object từ client đưa thẳng vào query DB.
-5. **Controller & Module:**
-   - Gắn Auth Guard & Roles/Permission Guard đúng phạm vi; validate `:id` bằng `ParseUUIDPipe` / `ParseIntPipe` / `ParseObjectIdPipe`.
-   - Đăng ký module vào `AppModule` (hoặc module phân hệ cha), tránh circular dependency.
-6. **Unit Test & Docs:**
-   - Viết unit test mock Repository/ORM trong `specs/` (happy path + edge/error cases).
-   - Cập nhật `.agents/docs/DATABASE_DICTIONARY.md` (nếu đổi schema) và `.agents/docs/CODEBASE_ATLAS.md`.
+## 3. Checklist Kiểm Định
 
----
-
-## 4. Checklist Kiểm Định
-
-- [ ] Controller mỏng, không chứa query DB hay business logic.
-- [ ] DTO đủ validation, nested object đủ `@IsDefined()` + `@ValidateNested()` + `@Type()`.
-- [ ] Query đọc dùng `select`/`.lean()`, list API có phân trang và index phù hợp.
-- [ ] Đã viết unit test và chạy `lint`, `tsc --noEmit`, `test`, `build` pass theo `.agents/project.json`.
+- [ ] Tuân thủ phân tầng `Controller -> Service -> Repository/ORM` và quy chuẩn `stack-backend-nestjs.md`.
+- [ ] List API có phân trang, index phù hợp; `:id` và DTO có validation đầy đủ.
+- [ ] Unit test và `lint`, `tsc --noEmit`, `test`, `build` pass theo `.agents/project.json`.
