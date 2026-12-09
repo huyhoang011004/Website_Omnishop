@@ -50,3 +50,4 @@ description: Quy ước an toàn cốt lõi, chiến lược 2 luồng, DoD và 
 - Dùng `grep`/`rg` định vị trước rồi `read_file` theo `StartLine`/`EndLine` (~40–100 dòng); giới hạn output terminal (`head`, `tail`, `--stat`); sửa cục bộ bằng `edit_file`; gộp tool call song song; **Zero Polling** (đợi reactive wakeup cho tác vụ nền/subagent).
 - Cuối mỗi câu trả lời kỹ thuật lớn hoặc kết thúc chặng `/act` / `/review`, đính kèm 1 dòng:
 > 🧭 *[Context: <An toàn / Nên cô đọng> | Khuyến nghị `/compact` sau khi hoàn tất Plan hoặc khi phiên vượt ~15–20 lượt]*
+- Dưới 50k: An toàn | 50k - 100k: Cần lưu ý | Trên 100k: Quá tải (cần chạy /compact gốc của CLI hoặc mở phiên mới).
