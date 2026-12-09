@@ -1,9 +1,0 @@
-.env
-node_modules/
-.vscode/
-tests/
-testApi/
-uploads/
-AGENTS.md
-.cjs
-.txt
